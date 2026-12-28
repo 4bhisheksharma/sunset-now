@@ -1,5 +1,8 @@
-import { cities as lines, zones } from './cities.ts'
+import { cities as lines, regions, zones } from './cities.ts'
 import { direction, RAD, type Vector } from './sun.ts'
+
+/** What lies to the west: sea, desert, savanna, mountains, fields, northern forest, rice, a river, or more city. */
+export type View = 's' | 'd' | 'a' | 'm' | 'p' | 'n' | 'r' | 'j' | 'c'
 
 export interface City {
   id: string
@@ -13,13 +16,16 @@ export interface City {
   at: Vector
   /** 0 for the largest. */
   rank: number
+  view: View
+  /** The sea, desert or mountains to the west, where they have a name. */
+  region: string
 }
 
 function read(line: string, rank: number): City {
-  const [name, code, lat, lng, zone] = line.split('|')
+  const [name, code, lat, lng, zone, west] = line.split('|')
   const y = Number(lat) * RAD
   const x = Number(lng) * RAD
-  return { id: `${name} ${code} ${lat}`, name, code, lat: y, lng: x, zone: zones[parseInt(zone, 36)], at: direction(y, x), rank }
+  return { id: `${name} ${code} ${lat}`, name, code, lat: y, lng: x, zone: zones[parseInt(zone, 36)], at: direction(y, x), rank, view: west[0] as View, region: west.length > 1 ? regions[parseInt(west.slice(1), 36)] : '' }
 }
 
 export const cities = lines.split('\n').map(read)
@@ -30,7 +36,7 @@ let towns: Promise<City[]> | undefined
 export const allPlaces = () => (towns ??= import('./atlas.ts').then(({ towns: rest }) => [...cities, ...rest.split('\n').map((line, i) => read(line, cities.length + i))]))
 
 const names = 'DisplayNames' in Intl ? new Intl.DisplayNames(['en-GB'], { type: 'region' }) : null
-export const country = (code: string) => names?.of(code) ?? code
+export const country = (code: string) => (code === 'CN' ? 'China' : names?.of(code) ?? code)
 
 const clocks = new Map<string, Intl.DateTimeFormat>()
 

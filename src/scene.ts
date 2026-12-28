@@ -44,7 +44,7 @@ const seaAt = (lng: number) => {
 /** Keeps a time shift within half a day either way. */
 const within = (offset: number) => offset - DAY * Math.round(offset / DAY)
 
-export function createScene(ball: HTMLCanvasElement, overlay: HTMLCanvasElement, hole: HTMLElement, onRead: (reading: Reading) => void) {
+export function createScene(ball: HTMLCanvasElement, overlay: HTMLCanvasElement, hole: HTMLElement, onRead: (reading: Reading) => void, onPick: (city: City) => void) {
   const globe = createGlobe(ball, cities)
   const ink = overlay.getContext('2d')!
   let ratio = 1
@@ -234,6 +234,7 @@ export function createScene(ball: HTMLCanvasElement, overlay: HTMLCanvasElement,
   }
 
   const halt = eachFrame((dt, time) => {
+    if (asleep) return
     measure()
     if (goal !== null) {
       const left = within(goal - offset)
@@ -262,6 +263,24 @@ export function createScene(ball: HTMLCanvasElement, overlay: HTMLCanvasElement,
   // Dragging the globe turns it, and turning it is the same thing as moving through the day.
   let held = false
   let last = { x: 0, y: 0, at: 0 }
+  let began = { x: 0, y: 0, at: 0 }
+  let asleep = false
+
+  /** The named city under a finger, if there is one. */
+  const cityAt = (px: number, py: number) => {
+    let best: City | null = null
+    let least = 26
+    for (const [city, { alpha, wanted, left }] of shown) {
+      const spot = wanted && alpha > 0.4 && screen(city.at)
+      if (!spot) continue
+      // Its name counts as well as its dot.
+      const wide = city.name.length * (city === main ? 9.5 : 7.6) + 12
+      const [from, to] = left ? [spot.x - wide, spot.x] : [spot.x, spot.x + wide]
+      const away = Math.hypot(Math.max(from - px, 0, px - to), (py - spot.y) * 1.3)
+      if (away < least) [best, least] = [city, away]
+    }
+    return best
+  }
   const down = (event: PointerEvent) => {
     const box = overlay.getBoundingClientRect()
     if (Math.hypot(event.clientX - box.left - x, event.clientY - box.top - y) > radius * 1.06) return
@@ -269,13 +288,21 @@ export function createScene(ball: HTMLCanvasElement, overlay: HTMLCanvasElement,
     held = true
     drift = 0
     goal = null
-    playing = false
     chosen = null
+    began = { x: event.clientX, y: event.clientY, at: event.timeStamp }
     last = { x: event.clientX, y: event.clientY, at: event.timeStamp }
     overlay.dataset.held = ''
   }
   const move = (event: PointerEvent) => {
-    if (!held) return
+    if (!held) {
+      if (event.pointerType !== 'mouse') return
+      const box = overlay.getBoundingClientRect()
+      overlay.style.cursor = cityAt(event.clientX - box.left, event.clientY - box.top) ? 'pointer' : ''
+      return
+    }
+    // A tap on a name may tremble a little.
+    if (Math.hypot(event.clientX - began.x, event.clientY - began.y) < 6 && last.at === began.at) return
+    playing = false
     const turn = (event.clientX - last.x) / radius
     const step = (turn / (Math.PI * 2)) * DAY
     offset = within(offset + step)
@@ -289,6 +316,11 @@ export function createScene(ball: HTMLCanvasElement, overlay: HTMLCanvasElement,
     held = false
     if (event.timeStamp - last.at > 90) drift = 0
     delete overlay.dataset.held
+    if (event.type !== 'pointerup' || last.at !== began.at) return
+    playing = false
+    const box = overlay.getBoundingClientRect()
+    const city = cityAt(event.clientX - box.left, event.clientY - box.top)
+    if (city) onPick(city)
   }
   overlay.addEventListener('pointerdown', down)
   overlay.addEventListener('pointermove', move)
@@ -297,6 +329,15 @@ export function createScene(ball: HTMLCanvasElement, overlay: HTMLCanvasElement,
 
   return {
     harp,
+    /** Nothing turns and nothing is drawn while something else is on the screen. */
+    sleep(on: boolean) {
+      asleep = on
+      if (!on) return
+      harp.near = []
+      harp.crossed.length = 0
+      rings.length = 0
+      playing = false
+    },
     play(on: boolean) {
       playing = on
       goal = null

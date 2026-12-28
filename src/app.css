@@ -1,4 +1,5 @@
 :root {
+  --mark: #d9552b;
   --ground: #f08a5d;
   --ink: #3b1220;
   --font: 'Hanken Grotesk Variable', system-ui, sans-serif;
@@ -8,8 +9,6 @@
   --sheet: #fff3df;
   --sheet-ink: #3b1220;
   --veil: rgb(35 30 70 / 0.55);
-  --tag: #3b1220;
-  --tag-ink: #ffdba6;
 }
 
 .page {
@@ -49,7 +48,7 @@
   font-variation-settings: 'opsz' 28;
 }
 
-main {
+.world {
   position: relative;
   flex: 1;
   min-height: 0;
@@ -91,6 +90,44 @@ main {
 
 .also {
   font-size: 0.9375rem;
+}
+
+.world[hidden],
+.watching > canvas {
+  display: none;
+}
+
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.press {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 1.375rem;
+  background: var(--ink);
+  color: #ffeeda;
+  font-weight: 600;
+  pointer-events: auto;
+  transition: background-color 150ms;
+}
+
+.plain {
+  background: rgb(59 18 32 / 0.12);
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .press:hover {
+    background: #5c2436;
+  }
+
+  .plain:hover {
+    background: rgb(59 18 32 / 0.2);
+  }
 }
 
 .hole {
@@ -180,9 +217,15 @@ input[type='range']::-moz-range-thumb {
   box-shadow: 0 1px 6px rgb(40 10 30 / 0.5);
 }
 
-/* Finding a town. */
-.sheet {
-  height: min(36rem, 100% - 2rem);
+/* Finding a town: the list keeps its height while it gets shorter. */
+@supports selector(:has(*)) {
+  .sheet:has(.find) {
+    height: min(36rem, 100% - 2rem);
+  }
+}
+
+.sheet p + p {
+  margin-top: 0.75rem;
 }
 
 .find {
@@ -255,15 +298,15 @@ input[type='range']::-moz-range-thumb {
   }
 
   /* This end of the bar is over the night. */
-  .bar-tools {
+  .page:not(.watching) .bar-tools {
     color: #ffeeda;
   }
 
-  .bar-tools :focus-visible {
+  .page:not(.watching) .bar-tools :focus-visible {
     outline-color: #ffeeda;
   }
 
-  main {
+  .world {
     grid-template: minmax(0, 1fr) auto / minmax(0, 5fr) minmax(0, 7fr);
   }
 
@@ -335,7 +378,41 @@ input[type='range']::-moz-range-thumb {
   .words {
     align-self: start;
     min-height: 0;
-    padding-bottom: 0;
+    padding: 0 0 0 clamp(1rem, 4vw, 4rem);
+  }
+
+  .words .lead {
+    font-size: 1rem;
+  }
+
+  .words .city {
+    font-size: min(1.875rem, 100cqw / (var(--n) * 0.56));
+  }
+
+  .words .where {
+    margin-top: 0;
+    font-size: 1rem;
+  }
+
+  .words .press {
+    padding: 0 0.875rem;
+  }
+
+  .time {
+    gap: 0;
+    padding-bottom: 0.5rem;
+  }
+
+  .time .clock {
+    display: none;
+  }
+
+  .home-town {
+    font-size: 0.9375rem;
+  }
+
+  .text {
+    margin-left: 0.25rem;
   }
 
   .also {
@@ -365,4 +442,262 @@ input[type='range']::-moz-range-thumb {
   .text {
     margin-left: 0.25rem;
   }
+}
+
+/* An evening somewhere. */
+.watching {
+  --mark: #fff0d2;
+  --focus: #fff;
+  background: #1a2547;
+  color: #fff;
+}
+
+.watching .bar {
+  z-index: 1;
+  text-shadow: 0 0 1rem rgb(20 14 40 / 0.45);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0 0.625rem;
+  font-weight: 600;
+}
+
+.evening {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 'told' minmax(0, 1fr) 'lapse' auto / minmax(0, 1fr);
+  padding: calc(4.25rem + env(safe-area-inset-top)) 1.125rem max(1rem, env(safe-area-inset-bottom));
+}
+
+.sky,
+.veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* A little shade behind the words. */
+.veil {
+  background: linear-gradient(rgb(26 22 52 / 0.5), rgb(26 22 52 / 0.24) 26%, transparent 46%), linear-gradient(0deg, rgb(14 11 26 / 0.62), transparent 30%);
+  pointer-events: none;
+}
+
+.told {
+  position: relative;
+  grid-area: told;
+  max-width: 34rem;
+  container-type: inline-size;
+  text-shadow: 0 0 1.25rem rgb(20 14 40 / 0.5);
+  animation: arrive 900ms 250ms backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+.told .city {
+  font-size: min(3.75rem, 100cqw / (var(--n) * 0.56));
+  animation: none;
+}
+
+/* Small screens: the sun matters more than the small print. */
+@media (max-width: 24rem) {
+  .press {
+    padding: 0 0.875rem;
+  }
+
+  .back span {
+    display: none;
+  }
+}
+
+@media (max-height: 42rem) {
+  .more {
+    display: none;
+  }
+}
+
+.told .where {
+  margin-top: 0.375rem;
+}
+
+.digits {
+  font-variant-numeric: tabular-nums;
+}
+
+.state {
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+.fact {
+  max-width: 27rem;
+  text-wrap: pretty;
+}
+
+.lapse {
+  position: relative;
+  grid-area: lapse;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.lapse .round {
+  background: #fff;
+  color: #1f2340;
+}
+
+.onward {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border-radius: 1.375rem;
+  background: rgb(255 255 255 / 0.17);
+  font-weight: 600;
+  transition: background-color 150ms;
+}
+
+.pill .icon {
+  width: 1.125rem;
+}
+
+.pill[aria-pressed='true'] {
+  background: #fff;
+  color: #1f2340;
+}
+
+.dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: #ff8a4c;
+}
+
+@media (hover: hover) {
+  .pill:not([aria-pressed='true']):hover {
+    background: rgb(255 255 255 / 0.28);
+  }
+}
+
+.lapse input[type='range']::-webkit-slider-runnable-track {
+  background: rgb(255 255 255 / 0.36);
+}
+
+.lapse input[type='range']::-moz-range-track {
+  background: rgb(255 255 255 / 0.36);
+}
+
+.lapse input[type='range']::-webkit-slider-thumb {
+  background: #ffd79a;
+  box-shadow: 0 1px 6px rgb(20 10 30 / 0.5);
+}
+
+.lapse input[type='range']::-moz-range-thumb {
+  background: #ffd79a;
+  box-shadow: 0 1px 6px rgb(20 10 30 / 0.5);
+}
+
+@media (min-width: 48rem) and (min-height: 34rem) {
+  .evening {
+    padding: calc(5.5rem + env(safe-area-inset-top)) clamp(1rem, 4vw, 4rem) clamp(1rem, 3.5vh, 2.25rem);
+  }
+
+  .told .city {
+    font-size: min(5.75rem, 12vh, 100cqw / (var(--n) * 0.56));
+  }
+
+  .told {
+    font-size: 1.125rem;
+  }
+
+  .lapse {
+    grid-template-columns: minmax(0, 30rem) auto;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* A phone on its side: only the most important words. */
+@media (max-height: 30rem) {
+  .evening {
+    padding-top: 3.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .told .city {
+    font-size: min(2.5rem, 100cqw / (var(--n) * 0.56));
+  }
+
+  .told .fact {
+    display: none;
+  }
+
+  .state {
+    margin-top: 0;
+  }
+
+  .lapse {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .go {
+    margin-top: 0.5rem;
+  }
+}
+
+/* The album. */
+.album {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 1rem 0.75rem;
+  margin-top: 1rem;
+}
+
+.album button {
+  display: grid;
+  width: 100%;
+  border-radius: 0.625rem;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.album canvas {
+  width: 100%;
+  aspect-ratio: 10 / 7;
+  margin-bottom: 0.375rem;
+  border-radius: 0.625rem;
+  background: #1c2547;
+}
+
+.album b {
+  font-weight: 600;
+}
+
+.album span {
+  font-size: 0.875rem;
+}
+
+.live-mark {
+  color: #a43a16;
+  font-weight: 600;
 }
