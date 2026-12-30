@@ -1,0 +1,58 @@
+.steps {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.steps dt {
+  font-weight: 700;
+}
+
+.steps dd {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.help-more {
+  margin-top: 0.75rem;
+}
+
+.help-more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.help-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.help-more[open] summary .icon {
+  rotate: 180deg;
+}
+
+.sheet .help-more summary + p {
+  margin-top: 0.25rem;
+}
+
+.sheet .part-of {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  font-size: 0.9375rem;
+}
+
+.part-of a {
+  font-weight: 700;
+}
+
+/* Nobody needs to read about keys on a phone. */
+@media (hover: none) {
+  .sheet .help-keys {
+    display: none;
+  }
+}

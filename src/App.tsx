@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { Camera, Going } from './evening/Evening.tsx'
 import { lengthOf, spanOf as span } from './evening/words.ts'
 import { Bar } from './kit/Bar.tsx'
+import { Help } from './kit/Help.tsx'
 import { Icon } from './kit/Icon.tsx'
 import { recall, remember } from './kit/memory.ts'
 import { Sheet } from './kit/Sheet.tsx'
@@ -230,7 +231,7 @@ export default function App() {
             </button>
           </>
         ) : (
-          <button type="button" className="tool" aria-label="About" title="About" onClick={() => setSheet('about')}>
+          <button type="button" className="tool" aria-label="Help" title="Help" onClick={() => setSheet('about')}>
             <Icon name="help" />
           </button>
         )}
@@ -343,12 +344,22 @@ export default function App() {
         )}
       </Sheet>
 
-      <Sheet open={sheet === 'about'} title="How it works" onClose={() => setSheet(null)}>
-        <p>Somewhere the sun is always going down. The line between day and night crosses the whole world once a day, and every town on it is having its evening at that moment.</p>
-        <p>Drag the globe to move through the day, or tap a town’s name to go there and watch. An evening takes a little over a minute, and then you move on west to the next one. If the sun is setting there right now, you can also watch it live.</p>
-        <p>The times are real, and so is the way the sun comes down: straight at the equator, at a long slant in the north. The land is painted from what lies to the west of each town. The clouds are made up.</p>
-        <p>Every town has its own note, higher the further north it is.</p>
-      </Sheet>
+      <Help
+        open={sheet === 'about'}
+        title="How it works"
+        onClose={() => setSheet(null)}
+        steps={[
+          ['Travel', 'Drag the globe to move through the day.'],
+          ['Watch', 'Tap a town’s name to see the sun set there. It takes about a minute.'],
+          ['See it live', 'If the sun is setting there right now, you can watch it live.'],
+        ]}
+        more={
+          <>
+            <p>Somewhere the sun is always going down. The times are real, and so is the way the sun comes down: straight at the equator, at a long slant in the north.</p>
+            <p>The land is painted from what lies to the west of each town. The clouds are made up. Every town has its own note, higher the further north it is.</p>
+          </>
+        }
+      />
     </div>
   )
 }
