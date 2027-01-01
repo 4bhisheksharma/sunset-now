@@ -1,0 +1,17 @@
+/* The page for addresses that lead nowhere. */
+.lost {
+  background: linear-gradient(#f5a673, #f08a5d 45%, #f2976a);
+}
+
+.lost-zero {
+  border-radius: 50% 50% 0 0;
+}
+
+.sun {
+  transform: translateY(10px);
+  transition: transform 2.6s cubic-bezier(0.4, 0, 0.4, 1);
+}
+
+.lost[data-on] .sun {
+  transform: translateY(128px);
+}
