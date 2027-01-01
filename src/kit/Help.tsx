@@ -27,7 +27,7 @@ export function PartOf() {
       <a href="https://usethisweb.com" target="_blank" rel="noopener">
         usethisweb.com
       </a>
-      , a collection of small sites.
+      , a collection of small sites. · <a href="/support">Buy me a momo</a>
     </p>
   )
 }
@@ -46,7 +46,7 @@ interface Props {
 
 export function Help({ open, title, onClose, steps, keys, more, children }: Props) {
   return (
-    <Sheet open={open} title={title} onClose={onClose}>
+    <Sheet open={open} title={title} className="sheet-help" onClose={onClose}>
       <Steps steps={steps} />
       {children}
       {keys && (
